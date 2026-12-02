@@ -6,13 +6,13 @@
  *   agt-resolve addr      exampleagent.agt [coinType] … payable records only (addr, agentWallet, addr(coinType)); two round trips
  *   agt-resolve available foo.agt …
  *   agt-resolve text      exampleagent.agt "url" …
- *   agt-resolve fns       exampleagent.agt …          Registry v1 (Freename) owner on Polygon
+ *   agt-resolve fns       exampleagent.agt …          Registry v1 owner on Polygon (the original .agt registry contract)
  *   agt-resolve namehash  exampleagent.agt             no network
  *   agt-resolve card      exampleagent.agt …          A2A agent card from the name (exit 1 without an a2a endpoint)
  *   agt-resolve export-8004 exampleagent.agt …        ERC-8004 registration JSON from the verified manifest
  * Env fallbacks: AGT_CHAIN, AGT_RPC_URL, AGT_REGISTRY, AGT_FNS, AGT_IPFS_GATEWAY, AGT_DOH_URL
  * With no chain / rpc / registry given at all, the CLI targets Polygon mainnet (the deployed Registry v2 defaults).
- * --legacy enables the FNS.ownerOf and DNS TXT fallbacks.
+ * --legacy enables the Registry v1 ownerOf and DNS TXT fallbacks.
  */
 import { AgtResolver, namehash, normalizeName, tokenIdOf, agentCardFrom, erc8004RegistrationFrom } from "./index.js";
 
