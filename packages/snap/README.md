@@ -4,7 +4,7 @@ A MetaMask Snap that lets a person type `name.agt` in the send field and pay the
 
 ## Install
 
-Until the Snap is allowlisted in the MetaMask Snaps Directory it installs in [MetaMask Flask](https://metamask.io/flask/) only. From a dapp or the browser console on a page connected to MetaMask:
+Install it from the MetaMask Snaps Directory at [snaps.metamask.io](https://snaps.metamask.io/snap/npm/agtnames/snap/). A dapp on a page connected to MetaMask can also request it with this call.
 
 ```js
 await window.ethereum.request({

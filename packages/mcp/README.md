@@ -131,7 +131,7 @@ claude mcp get agt                  # Claude Code: how the server is registered 
 ```
 
 - `/mcp` inside Claude Code shows connection state; a server that fails to start prints its reason on stderr (`agt-mcp: …`) and exits 2.
-- **Startup timeout.** The first `npx` run downloads the package; on a slow network that can exceed a low `MCP_TIMEOUT`. Pin a version (`@agtnames/mcp@1.1.0`) so later starts come from the local npx cache.
+- **Startup timeout.** The first `npx` run downloads the package; on a slow network that can exceed a low `MCP_TIMEOUT`. Pin a version (`@agtnames/mcp@1.5.2`) so later starts come from the local npx cache.
 - **Two timeouts.** `AGT_TIMEOUT_MS` bounds each RPC/IPFS request inside the server; Claude Code's `MCP_TIMEOUT` bounds server startup.
 - **Stale npx cache.** If `npx` fails with an odd module error, clear it: `npx clear-npx-cache` (or `npm cache clean --force`).
 - Node 20 or newer is required (`fetch`, `AbortController`).

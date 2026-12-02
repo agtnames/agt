@@ -1,6 +1,6 @@
-# .agt Manifest v3 (draft) — identity for the Registry v2 era
+# .agt Manifest v3 for the AGT Registry
 
-**Version:** 3.0 (draft) · **Date:** 2026-09-07 · **Status:** Testbed
+**Version:** 3.0 · **Updated:** 2026-12-02 · **Status:** In use on the AGT Registry (Polygon mainnet)
 **Supersedes:** v2 (`agt-manifest-v0.2.0.md`, JSON on IPFS, `"agt":"2.0"`) for names on **Registry v2**. v1 (inline TXT) and v2 remain readable by resolvers.
 
 ## Why a v3
@@ -50,10 +50,10 @@ v2 proved the shape (signed JSON on IPFS, one TXT pointer). v3 changes **where a
 | `name` | yes | the `.agt` name this manifest describes |
 | `owner` | yes | EVM address; must equal `AGTRegistry.ownerOf(tokenIdOf(label))` at verification time |
 | `updated` | yes | ISO-8601; resolvers prefer the newest CID from the registry, not this field |
-| `description`, `icon`, `website` | no | as v2 |
+| `description`, `icon`, `website` | no | as v2. `website` also names the domain for [domain proof](#domain-proof). |
 | `keys[]` | no | agent authentication keys; `purpose` ∈ `agent-auth`, `encryption`, custom; `revoked` flag; rotate by publishing a new manifest |
 | `endpoints[]` | no | `protocol` ∈ `mcp`, `a2a`, `http`, `ws`, `grpc`, custom; `url`; optional `version` |
-| `capabilities[]` | no | v2 vocabulary (69 ids / 8 categories) + custom; optional `input`/`output` schemas (v2 §3.4) |
+| `capabilities[]` | no | v2 vocabulary (70 ids / 8 categories) + custom; optional `input`/`output` schemas (v2 §3.4) |
 | `pricing` | no | v2 §3.5 |
 | `payments[]` | no | `rail` ∈ `x402`, `evm`, `lightning`, custom; `chain`, `address`, `token` |
 | `delegation` | no | `principal` (address), `scope[]`, `expires` — "this agent acts for this principal" |
@@ -66,13 +66,31 @@ v2 proved the shape (signed JSON on IPFS, one TXT pointer). v3 changes **where a
 
 **Verification (three-way):** recover signer from `signature` → must equal `owner` → must equal `AGTRegistry.ownerOf(tokenIdOf(label))`. Also verify the fetched bytes match the CID when the URI is `ipfs://`. Any failure → `verified: false` with reasons (do not reject the document; surface the status).
 
+## Domain proof
+
+A valid signature proves the current owner wrote the manifest. It does not prove the owner is the brand the name matches. Domain proof links a name to a web domain that confirms it. The proof runs both ways.
+
+1. The owner-signed manifest sets `website` to an `https://` URL on a matching domain.
+2. That domain publishes a TXT record at `_agt.<domain>` with the value `agt=<label>.agt`.
+
+A domain matches when the first label of its registrable domain equals the .agt label. For `google.agt` the domains `google.com`, `www.google.com`, and `google.co.uk` all match. The domain `google.example.com` does not match because its registrable domain is `example.com`. The TXT record sits on the registrable domain.
+
+```
+_agt.google.com.  300  IN  TXT  "agt=google.agt"
+```
+
+Resolvers report the result in a `domainLink` field beside `verified`. It holds the `domain` and a boolean `verified`. It is `null` when the signed manifest names no matching domain. The top-level `verified` keeps its meaning. It says the current owner signed the manifest.
+
+Displays use two levels. **Signed by owner** means the signature checks out. **Verified** means the domain proof checks out too. Clients SHOULD show the linked domain with the Verified level. A failed or slow DNS lookup leaves a name at Signed by owner.
+
 ## Resolution algorithm (Registry v2)
 
 1. `tokenId = uint256(keccak256(namehash("agt") ‖ keccak256(label)))`.
 2. Read `ownerOf`, `expiryOf`/`isActive`, `manifestOf(tokenId)` from AGTRegistry.
 3. If `manifestOf` is empty → fall back to DNS TXT (`agt-manifest=` → v2/v3 JSON; `agt-version=1` → v1 inline) for legacy names.
 4. Fetch the URI (`ipfs://` via configurable gateways, `https://`, or `data:`), parse, verify per above.
-5. Return `{ name, tokenId, owner, active, perpetual, manifest, verified, reasons }`.
+5. When `verified` is true, run the [domain proof](#domain-proof) check against `website` and set `domainLink`. Otherwise `domainLink` is `null`.
+6. Return `{ name, tokenId, owner, active, perpetual, manifest, verified, domainLink, reasons }`.
 
 ## Projections
 

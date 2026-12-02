@@ -8,9 +8,9 @@
 | [`packages/cli`](packages/cli) | `@agtnames/cli`: the `agt` command. Register a name, publish its signed manifest, set records and verify, from a terminal; signs in MetaMask through a local page, or with an env or encrypted key | `npx @agtnames/cli --help` |
 | [`packages/mcp`](packages/mcp) | `@agtnames/mcp`: MCP server (stdio) with five read-only tools; the hosted Streamable-HTTP endpoint is `https://agtnames.com/api/mcp` | `npx -y @agtnames/mcp` · `claude mcp add --transport http agt https://agtnames.com/api/mcp` |
 | [`packages/countersign`](packages/countersign) | `@agtnames/countersign`: scoped session grants for record writes (EIP-7702 + Delegation Framework caveats) | `npm i @agtnames/countersign` |
-| [`packages/snap`](packages/snap) | `@agtnames/snap`: MetaMask Snap that resolves `name.agt` in the send field to the name's on-chain address (Polygon and the major EVM chains) | MetaMask Flask until allowlisted: `wallet_requestSnaps` with `npm:@agtnames/snap` |
+| [`packages/snap`](packages/snap) | `@agtnames/snap`: MetaMask Snap that resolves `name.agt` in the send field to the name's on-chain address (Polygon and the major EVM chains) | Install from the MetaMask Snaps Directory at [snaps.metamask.io](https://snaps.metamask.io/snap/npm/agtnames/snap/) |
 | [`skills/agt-names`](skills/agt-names) | Agent skill teaching when and how to use the tools and the public API | `npx skills add agtnames/agt` |
-| [`spec/`](spec) | The `.agt` manifest specification (v3 draft, v1 frozen); rendered at [agtnames.com/spec](https://agtnames.com/spec) | |
+| [`spec/`](spec) | The `.agt` manifest specification. v3 is in use on the AGT Registry and supersedes v1. Rendered at [agtnames.com/spec](https://agtnames.com/spec) | |
 | [`gemini-extension.json`](gemini-extension.json) | Gemini CLI extension bundling the MCP server | `gemini extensions install https://github.com/agtnames/agt` |
 
 Docs: [agtnames.com/docs](https://agtnames.com/docs) · Claude Code and other clients: [/docs/claude-code](https://agtnames.com/docs/claude-code) · framework snippets: [/docs/integrations](https://agtnames.com/docs/integrations).
