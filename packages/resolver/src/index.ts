@@ -8,7 +8,7 @@
  *
  * Resolution order
  *   1. Registry v2 (launch: registry.resolverOf → AGTResolver records; MVP: records on the registry itself)
- *   2. Legacy fallbacks (opt-in): FNS.ownerOf on Polygon (Registry v1 ownership), DNS TXT over DoH (Manifest v1/v2)
+ *   2. Legacy fallbacks (opt-in): ownerOf on the original .agt registry contract on Polygon (Registry v1 ownership), DNS TXT over DoH (Manifest v1/v2)
  */
 import { decAddress, decBool, decBytes, decString, decUint, encString, encUint, labelOf, namehash, normalizeName, selector, tokenIdOf, keccakHex, pad32 } from "./abi.js";
 import { CHAINS, chainByName, type ChainConfig } from "./chains.js";
@@ -31,9 +31,9 @@ export interface ResolverOptions {
   /** Ordered JSON-RPC endpoints tried until one answers (transport failures only; a revert never fails over). Overrides `rpcUrl`. */
   rpcUrls?: readonly string[];
   registry?: string;
-  /** Freename FNS address for the legacy ownership fallback. */
+  /** Address of the original .agt registry contract (Registry v1) for the legacy ownership fallback. */
   fns?: string | null;
-  /** Enable Registry v1 (FNS.ownerOf) fallback when a name is not in v2. Sunset: remove after the claim window. */
+  /** Enable the Registry v1 ownerOf fallback when a name is not in v2. Sunset: remove after the claim window. */
   legacyFns?: boolean;
   /** Enable DNS TXT (DoH) fallback for Manifest v1/v2 names not carrying an on-chain manifest. */
   legacyDns?: boolean;
@@ -363,7 +363,7 @@ export class AgtResolver {
     return (await this.accountKind(address)) === "contract";
   }
 
-  /** Registry v1 fallback: current FNS owner of `label.agt` (Freename id scheme). */
+  /** Registry v1 fallback: current owner of `label.agt` in the original .agt registry contract (its token id scheme). */
   async fnsOwner(input: string): Promise<string | null> {
     if (!this.cfg.fns) return null;
     const label = labelOf(normalizeName(input));
@@ -395,7 +395,7 @@ export class AgtResolver {
     if (!rec.registered && this.cfg.legacyFns) {
       const fnsOwner = await this.fnsOwner(rec.name);
       out.legacy = { fnsOwner };
-      if (fnsOwner) { out.source = "fns-legacy"; out.reasons.push("owned on Registry v1 (Freename) — not yet migrated to v2"); }
+      if (fnsOwner) { out.source = "fns-legacy"; out.reasons.push("owned on Registry v1 — not yet migrated to v2"); }
     }
 
     if (dnsInline) {

@@ -57,7 +57,7 @@ curl "https://agtnames.com/api/agents?protocol=mcp&capability=research"
 
 ## Register a name (user action)
 
-Registration is a card checkout at https://agtnames.com/register: standard names $10 a year, 1 to 10 year terms, renewal price shown beside the registration price. Wallet-paid renewals at https://agtnames.com/renew. Holders of names from the original registry migrate free and perpetual at https://agtnames.com/migrate. You cannot register on the user's behalf; send them to the page.
+Registration is a card checkout at https://agtnames.com/register. Standard names cost a one-time founding price that starts at $25 and never need renewing. Premium names and names of four characters or fewer open in early access and cannot be bought yet. `GET https://agtnames.com/api/search?name=<label>` returns the exact price, or `status: "early-access"` for those names. Names registered earlier on annual terms renew at https://agtnames.com/renew. Holders of names from the original registry migrate free and perpetual at https://agtnames.com/migrate. You cannot register on the user's behalf. Send them to the page.
 
 ## Publish or update a manifest (owner action)
 

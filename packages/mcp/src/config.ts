@@ -84,7 +84,7 @@ Environment (all optional; Polygon mainnet works with none)
   AGT_CHAIN            polygon | amoy | localhost          (default polygon)
   AGT_RPC_URL          override the RPC endpoint
   AGT_REGISTRY         override the registry address (required only for localhost)
-  AGT_FNS              legacy FNS address for AGT_LEGACY
+  AGT_FNS              Registry v1 contract address for AGT_LEGACY
   AGT_LEGACY=1         enable Registry v1 + DNS TXT fallbacks
   AGT_IPFS_GATEWAY     pin ipfs:// reads to one gateway; unset = try each in order:
                        ${GATEWAY_ALLOWLIST.join(" ")}

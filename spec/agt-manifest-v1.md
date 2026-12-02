@@ -1,7 +1,7 @@
 # .agt Manifest Specification
 
 **Version:** 1.0
-**Status:** Draft (working toward GA)
+**Status:** Superseded by [v3](agt-manifest-v3-draft.md). Resolvers read v1 only for names that predate the AGT Registry.
 **Date:** 2026-05-01
 
 ## Abstract
@@ -169,8 +169,8 @@ Implementations MUST use a JCS library or equivalent. Hand-rolled "minified JSON
 3. Remove the `signature` field; canonicalize the remainder per §5.1.
 4. Recover the signer address from the signature and the canonical bytes via EIP-191.
 5. Compare against the `owner` field. They MUST match.
-6. Compute the FNS tokenId for the domain: `tokenId = keccak256(bytes(tld) ++ keccak256(bytes(sld)))`.
-7. Query `FNS.ownerOf(tokenId)` on Polygon (registry contract `0x465ea4967479A96D4490d575b5a6cC2B4A4BEE65`).
+6. Compute the domain's tokenId in the original .agt registry contract: `tokenId = keccak256(bytes(tld) ++ keccak256(bytes(sld)))`.
+7. Query `ownerOf(tokenId)` on the original .agt registry contract on Polygon at `0x465ea4967479A96D4490d575b5a6cC2B4A4BEE65`.
 8. Compare against the `owner` field. They MUST match.
 
 If any of steps 2, 5, 8 fails, the manifest is invalid and MUST be rejected.
@@ -266,4 +266,4 @@ A v1 manifest MAY include an `a2a` protocol with an endpoint that serves an A2A 
 - EIP-155 — Chain identifiers
 - JSON Schema Draft 2020-12
 - IPFS CIDv1 — multibase, multihash, multicodec
-- FNS Registry contract: `0x465ea4967479A96D4490d575b5a6cC2B4A4BEE65` on Polygon
+- The original .agt registry contract at `0x465ea4967479A96D4490d575b5a6cC2B4A4BEE65` on Polygon

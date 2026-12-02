@@ -16,7 +16,7 @@ export interface ChainConfig {
   resolver: string | null;
   /** AGTMigrationClaim, the Registry v1 → v2 migration contract (for tooling; the resolver never writes). */
   migrationClaim: string | null;
-  /** Freename FNS ERC-721 on this chain (Registry v1), for legacy fallback. */
+  /** The original .agt registry ERC-721 on this chain (Registry v1), for legacy fallback. */
   fns: string | null;
   /** Block the registry was deployed at: the earliest block worth scanning for its events. */
   deployBlock: number | null;

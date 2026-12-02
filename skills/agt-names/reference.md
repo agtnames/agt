@@ -10,8 +10,8 @@ Everything here is public and keyless. Read routes are rate-limited per client; 
 | `GET /api/agents?protocol=mcp&capability=research` | directory of verified agents filtered by protocol and capability id |
 | `GET /api/v2/names?owner=0x…` | names held by a wallet |
 | `GET /api/v2/activity?hours=24&limit=50` | registrations, migrations, gifts, renewals and manifest publishes |
-| `GET /api/search?name=<label>` | availability and price |
-| `GET /api/badge/<label>/shield.svg` | README shield: verified / registered / unknown |
+| `GET /api/search?name=<label>` | availability, the one-time price with `term: "perpetual"`, and `status: "early-access"` for names not on sale yet |
+| `GET /api/badge/<label>/shield.svg` | README shield: signed by owner, verified when domain proof also passes, registered, or unknown |
 | `GET /api/v2/agent-card/<label>` | A2A agent card built from the name's verified manifest (404 without an `a2a` endpoint) |
 | `GET /activity/feed.xml`, `/activity/feed.json` | Atom and JSON Feed of the activity log |
 | `GET /capabilities/<id>/feed.xml` | verified agents per capability |

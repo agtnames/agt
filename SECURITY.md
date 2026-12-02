@@ -4,13 +4,13 @@ AGT Domains LLC operates the `.agt` agent-name registry: the AGT Registry v2 con
 
 ## Reporting
 
-Email **security@agtnames.com**. Include the affected contract or URL, reproduction steps, and the impact you believe is possible. We acknowledge within 2 business days and give a triage decision within 7. Please do not open a public issue for anything exploitable, and do not test against other people's names or funds; use Polygon Amoy (`AGT_CHAIN_ID=80002`, addresses in `docs/technical-reference.md`) for anything that mints, renews or pays.
+Email **security@agtnames.com**. Include the affected contract or URL, reproduction steps, and the impact you believe is possible. We acknowledge within 2 business days and give a triage decision within 7. Please do not open a public issue for anything exploitable, and do not test against other people's names or funds. Use Polygon Amoy with `AGT_CHAIN_ID=80002` for anything that mints, renews, or pays. The Amoy addresses are in `packages/resolver/src/chains.ts` and `packages/cli/src/config.ts`.
 
 ## Scope
 
 In scope:
 
-- `contracts/contracts/launch/*` as deployed on Polygon mainnet (registry, controller, resolver, migration claim, renderer, timelock): the proxy addresses are published on `/docs/architecture`.
+- The `contracts/contracts/launch/*` contracts as deployed on Polygon mainnet. These are the registry, controller, resolver, migration claim, renderer, and timelock. The registry, controller, resolver, and migration claim addresses are published at https://agtnames.com/.well-known/agt.json.
 - agtnames.com API routes that move money or mint: `/api/checkout`, `/api/webhooks/stripe`, `/api/v2/quote`, `/api/cron/*`, `/api/admin/*`, `/api/v2/manifest/pin`.
 - `@agtnames/resolver`, `@agtnames/mcp` and the Claude Code plugin: anything that lets a name owner's published data execute instructions or exfiltrate data on a client.
 

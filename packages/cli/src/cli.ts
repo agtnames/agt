@@ -27,6 +27,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import type { Address } from "viem";
 import { parseAddressFlag, parseArgs, parseHttpsFlag, parseYears, UsageError, type Parsed } from "./args.js";
+import { availability, type SearchResult } from "./available.js";
 import { browserSigner } from "./browser.js";
 import { resolverAbi } from "./abi.js";
 import { assertOwner, describePlan, dryTx, multicallTx, nameState, nodeOf, normalizeLabel, publicClient, recordCalls, sendAndWait, type RecordsPlan } from "./chain.js";
@@ -97,13 +98,10 @@ async function available(c: Ctx) {
   const label = labelArg(c, 1);
   const site = requireSite(c.net);
   const r = await fetch(`${site}/api/search?name=${encodeURIComponent(label)}`);
-  const j = (await r.json().catch(() => ({}))) as { success?: boolean; error?: string; available?: boolean; reserved?: boolean; status?: string; tier?: string; registerUsd?: number; renewUsd?: number; registrationOpen?: boolean };
+  const j = (await r.json().catch(() => ({}))) as SearchResult;
   if (!r.ok || !j.success) throw new Error(`lookup failed (${r.status}): ${j.error ?? "no reason given"}`);
-  const human = j.available
-    ? [`${label}.agt is available: $${j.registerUsd} for the first year, $${j.renewUsd}/year after.`, `Register it with: agt register ${label}`]
-    : [`${label}.agt is not available (${j.reserved ? "reserved" : j.status ?? "taken"}).`];
-  if (j.available && j.registrationOpen === false) human.push("Registration is not open yet.");
-  c.out({ name: `${label}.agt`, available: !!j.available, status: j.status, tier: j.tier, registerUsd: j.registerUsd, renewUsd: j.renewUsd, registrationOpen: j.registrationOpen }, human);
+  const { json, human } = availability(label, j, site);
+  c.out(json, human);
 }
 
 // ── register ──────────────────────────────────────────────────────────────────────────────────────────────────────
