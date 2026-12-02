@@ -13,7 +13,8 @@ import { assertOwner, nodeOf, normalizeLabel, recordCalls } from "./chain.js";
 import { networkFrom, requireSite } from "./config.js";
 import { decryptKey, encryptKey, readKeyfile, writeKeyfile } from "./keyfile.js";
 import { buildManifest, lintInput, MANIFEST_TEMPLATE, signManifestWith } from "./manifest.js";
-import { checkQuote, planRegister, type SignedQuote } from "./register.js";
+import { availability } from "./available.js";
+import { CardOnlyError, checkQuote, fetchQuote, planRegister, type SignedQuote } from "./register.js";
 import { keySigner, parsePrivateKey } from "./signer.js";
 import { checkEndpoint } from "./verify.js";
 
@@ -160,4 +161,55 @@ test("checkEndpoint: /health first, then the endpoint itself below 500", async (
   assert.equal((await checkEndpoint("mcp", "https://a.example/mcp", f({ "https://a.example/health": 404, "https://a.example/mcp": 405 }))).via, "endpoint");
   assert.equal((await checkEndpoint("mcp", "https://a.example/mcp", f({ "https://a.example/health": 502, "https://a.example/mcp": 503 }))).live, false);
   assert.equal((await checkEndpoint("mcp", "https://a.example/mcp", f({}))).error, "no response");
+});
+
+const site = "https://agtnames.com";
+
+test("availability: a perpetual name prints one price, paid once, and the card checkout", () => {
+  // the live /api/search shape for a free standard name since 2026-12-02 (no renewUsd)
+  const { json, human } = availability("weather", { success: true, tier: "standard", registrationOpen: true, status: "available", available: true, reserved: false, term: "perpetual", price: { currency: "USD", amount: 25 }, registerUsd: 25, priceNote: "paid once", founding: { rung: 1, count: 1118, leftAtPrice: 3882, nextUsd: 35 } }, site);
+  assert.deepEqual(human, [
+    "weather.agt is available for $25, paid once.",
+    "3882 names left at this founding price, then $35.",
+    "Register it by card at https://agtnames.com/register?name=weather",
+  ]);
+  assert.ok(!human.join("\n").includes("undefined"));
+  assert.equal(json.available, true);
+  assert.equal(json.priceUsd, 25);
+  assert.equal(json.term, "perpetual");
+});
+
+test("availability: early access is never buyable, whatever `available` says", () => {
+  for (const available of [true, false]) {
+    const { json, human } = availability("zqx", { success: true, tier: "ultra-3-4", registrationOpen: true, status: "early-access", available, earlyAccess: true, reserved: false, term: "perpetual", price: null }, site);
+    assert.deepEqual(human, ["zqx.agt opens in early access and is not buyable yet.", "Sign up for early access at https://agtnames.com/register?name=zqx"]);
+    assert.equal(json.available, false);
+    assert.equal(json.earlyAccess, true);
+  }
+  assert.equal(availability("zqx", { success: true, available: true, earlyAccess: true }, site).json.earlyAccess, true);
+});
+
+test("availability: an annual answer keeps the first-year price and adds renewal only when sent", () => {
+  assert.deepEqual(availability("weather", { success: true, available: true, status: "available", registerUsd: 10, renewUsd: 10 }, site).human,
+    ["weather.agt is available: $10 for the first year, $10/year after.", "Register it with: agt register weather"]);
+  assert.deepEqual(availability("weather", { success: true, available: true, status: "available", registerUsd: 10 }, site).human[0],
+    "weather.agt is available: $10 for the first year.");
+});
+
+test("availability: taken and reserved names", () => {
+  assert.deepEqual(availability("demoagent", { success: true, available: false, status: "unavailable", term: "perpetual", price: null }, site).human, ["demoagent.agt is not available (taken)."]);
+  assert.deepEqual(availability("admin", { success: true, available: false, reserved: true }, site).human, ["admin.agt is not available (reserved)."]);
+});
+
+test("fetchQuote: a 409 card_only answer becomes a pointer to the card checkout", async () => {
+  const f = (async () => new Response(JSON.stringify({ error: "New .agt names are perpetual and sell by card for now.", code: "card_only", registerUrl: "https://agtnames.com/register?name=weather" }), { status: 409 })) as unknown as typeof fetch;
+  await assert.rejects(fetchQuote(site, { label: "weather", to: me, years: 1, payToken: "usdc" }, f), (e: unknown) => {
+    assert.ok(e instanceof CardOnlyError);
+    assert.equal(e.registerUrl, "https://agtnames.com/register?name=weather");
+    assert.match(e.message, /Register it at https:\/\/agtnames\.com\/register\?name=weather/);
+    assert.match(e.message, /after the registry controller upgrade/);
+    return true;
+  });
+  const other = (async () => new Response(JSON.stringify({ error: "rate limited" }), { status: 429 })) as unknown as typeof fetch;
+  await assert.rejects(fetchQuote(site, { label: "weather", to: me, years: 1, payToken: "usdc" }, other), /quote refused \(429\): rate limited/);
 });

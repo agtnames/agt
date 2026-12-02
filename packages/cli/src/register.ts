@@ -23,9 +23,21 @@ export interface Quote { label: string; to: Address; payToken: Address; price: b
 
 export async function fetchQuote(site: string, body: { label: string; to: Address; years: number; payToken: "usdc" }, fetchImpl: typeof fetch = fetch): Promise<SignedQuote> {
   const r = await fetchImpl(`${site}/api/v2/quote`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const j = (await r.json().catch(() => ({}))) as SignedQuote & { error?: string };
+  const j = (await r.json().catch(() => ({}))) as SignedQuote & { error?: string; code?: string; registerUrl?: string };
+  if (r.status === 409 && j.code === "card_only") throw new CardOnlyError(body.label, j.registerUrl ?? `${site}/register?name=${encodeURIComponent(body.label)}`);
   if (!r.ok) throw new Error(`quote refused (${r.status}): ${j.error ?? "no reason given"}`);
   return j;
+}
+
+/**
+ * The site answers 409 `card_only` for new names: they sell perpetual, by card, until the registry controller upgrade
+ * lets the controller take a perpetual USDC quote. Nothing was signed or sent; point the buyer at the checkout.
+ */
+export class CardOnlyError extends Error {
+  constructor(readonly label: string, readonly registerUrl: string) {
+    super(`${label}.agt sells by card for now, at a one-time price. Register it at ${registerUrl}\n\`agt register\` pays in USDC again after the registry controller upgrade. Nothing was signed or sent.`);
+    this.name = "CardOnlyError";
+  }
 }
 
 /** Everything the quote binds must match what was asked for and the network we are on; otherwise refuse to pay. */

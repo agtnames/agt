@@ -12,13 +12,17 @@ It signs in MetaMask by default. `agt` opens a page on `127.0.0.1` and you appro
 
 ```bash
 agt available weather                     # price and availability
-agt register weather --years 1            # quote → approve USDC → register, approved in your wallet
+# register weather.agt by card at https://agtnames.com/register?name=weather
 agt manifest init weather                 # writes weather.manifest.json to fill in
 agt manifest publish weather weather.manifest.json
 agt verify weather                        # signer == manifest owner == on-chain owner, endpoints live
 ```
 
-`register` pays in USDC on Polygon and needs a little POL for gas. The quote the site signs is good for about 15 minutes, so the approval and the registration go out one after the other.
+New `.agt` names are perpetual. A standard name costs a one-time founding price that starts at $25 and never needs renewing. For now, new names register by card at https://agtnames.com/register. Premium names and names of four characters or fewer open in early access. `agt available` prints the price and the checkout link, or says the name is in early access.
+
+`agt register` asks the site for a USDC quote. Until the registry controller upgrade, the site answers a new name with its checkout link. `agt register` prints that link. Nothing is signed or sent.
+
+After the upgrade, `register` pays in USDC on Polygon again and needs a little POL for gas. The quote the site signs is good for about 15 minutes. The approval and the registration go out one after the other.
 
 `manifest publish` does four things:
 
@@ -60,7 +64,7 @@ The wallet page listens only on `127.0.0.1` under a random path. It refuses requ
 
 ## Registering for someone else
 
-`agt register <name> --to 0x…` pays from your wallet and mints the name to another address. Only that address can then publish the manifest or set records. A manifest signed by anyone else shows as unverified.
+`agt register <name> --to 0x…` pays from your wallet and mints the name to another address. Only that address can then publish the manifest or set records. A manifest signed by anyone else shows as unverified. Until the registry controller upgrade, new names register by card at https://agtnames.com/register instead.
 
 ## Networks
 

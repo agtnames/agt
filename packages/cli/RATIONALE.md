@@ -71,3 +71,14 @@ In 0.1.0 the page failed the first request as soon as `window.ethereum` was miss
 - Loading the page hands every request that was dispatched but not answered to the new page, so a reload never loses one.
 - Only a rejection in the wallet (4001) ends the command. Any other wallet error shows Try again and Cancel on the page. For a transaction, the page says to choose Cancel if the wallet's activity shows it was sent.
 - `--port <n>` (or `AGT_SIGNER_PORT`) keeps the page on one origin, so a site-access grant applies on every run. The default is still a random port, which avoids collisions. A taken port says so plainly.
+
+## 2026-12-02: perpetual pricing
+
+### R-10. `available` and `register` follow the perpetual pricing
+
+Since 2026-12-02 new standard names sell perpetual, by card, at a founding price. The site's search answer for them carries one price and no renewal price. In 0.1.1 `agt available` printed "$25 for the first year, $undefined/year after" for that answer. It also called early access names available.
+
+- A perpetual answer prints the price once, the founding names left at that price, and the card checkout URL.
+- An early access answer says the name opens in early access and is not buyable yet. This holds whatever `available` says, because the site is moving those names to `available: false`. The JSON output already reports `available: false` for them.
+- An annual answer keeps the first-year line. It adds the renewal price only when the site sends one.
+- `agt register` turns the quote's 409 `card_only` answer into the checkout URL. USDC registration returns after the registry controller upgrade.
