@@ -136,4 +136,15 @@ describe("lookupDomain", () => {
     const flaky: AddressSource = { async resolveAddresses() { return rec({ addr: ADDR }); }, async isContract() { throw new Error("rpc failed"); } };
     await expect(lookupDomain("launchpad.agt", BASE, flaky)).resolves.toBeNull();
   });
+
+  it("on Ethereum coin type 60 is the default addr, so a contract account is still refused (#15)", async () => {
+    // An ENS-style resolver answers addr(node, 60) from the same slot as addr(node).
+    const checks: string[] = [];
+    await expect(lookupDomain("treasury.agt", "eip155:1", source(rec({ addr: ADDR, coinTypeAddr: ADDR }), [], [ADDR], checks))).resolves.toBeNull();
+    expect(checks).toEqual([ADDR]);
+    // a key-controlled account is still offered on Ethereum
+    await expect(lookupDomain("launchpad.agt", "eip155:1", source(rec({ addr: ADDR, coinTypeAddr: ADDR })))).resolves.toEqual({
+      resolvedAddresses: [{ resolvedAddress: ADDR_CS, protocol: PROTOCOL, domainName: "launchpad.agt" }],
+    });
+  });
 });

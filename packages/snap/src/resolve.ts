@@ -120,11 +120,15 @@ export async function lookupDomain(domain: string, chainId: string, source: Addr
   const name = normalizeDomain(domain);
   if (!name) return null;
   let rec: AddressRecords;
+  const coinType = coinTypeForChain(n);
   try {
-    rec = await source.resolveAddresses(name, { coinType: coinTypeForChain(n) });
+    rec = await source.resolveAddresses(name, { coinType });
   } catch {
     return null; // every RPC endpoint failed, or the registry did not answer: no answer beats a stale or guessed one
   }
+  // ENSIP-11 maps Ethereum to coin type 60. An ENS-style resolver stores that record in the default addr slot, so it is
+  // never an explicit per-chain address, and the contract-account check below must still run (#15).
+  if (String(coinType) === "60") rec = { ...rec, coinTypeAddr: null };
   const resolvedAddresses = entriesFrom(name, chainId, rec);
   if (!resolvedAddresses.length) return null;
   // Off Polygon, without a per-chain record, the only thing we know is a Polygon address. A key-controlled account
