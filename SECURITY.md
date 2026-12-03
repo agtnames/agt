@@ -10,7 +10,7 @@ Email **security@agtnames.com**. Include the affected contract or URL, reproduct
 
 In scope:
 
-- The `contracts/contracts/launch/*` contracts as deployed on Polygon mainnet. These are the registry, controller, resolver, migration claim, renderer, and timelock. The registry, controller, resolver, and migration claim addresses are published at https://agtnames.com/.well-known/agt.json.
+- The AGT launch contracts deployed on Polygon mainnet. These are the registry, controller, resolver, migration claim, renderer, and timelock. The registry, controller, resolver, and migration claim addresses are published at https://agtnames.com/.well-known/agt.json.
 - agtnames.com API routes that move money or mint: `/api/checkout`, `/api/webhooks/stripe`, `/api/v2/quote`, `/api/cron/*`, `/api/admin/*`, `/api/v2/manifest/pin`.
 - `@agtnames/resolver`, `@agtnames/mcp` and the Claude Code plugin: anything that lets a name owner's published data execute instructions or exfiltrate data on a client.
 
