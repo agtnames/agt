@@ -74,7 +74,7 @@ const entry = (address: string, protocol: string, domainName: string): ResolvedE
 
 /**
  * D-028 v2 (owner call 2026-09-21 after the probe):
- * - On Polygon the payment address the owner typed (`agentWallet`) leads, labelled by the registry; the connected
+ * - On Polygon the payment address the owner typed (`agentWallet`) leads, labeled by the registry; the connected
  * signer's `addr` follows as "owner account" only when it differs. Without an `agentWallet`, `addr` stands alone.
  * - On any other chain the entry is the name's address for that chain: `addr(node, coinType(chain))` when the owner
  * set one (ENSIP-11), else the default `addr` (lookupDomain refuses it for contract accounts). `agentWallet` is a
