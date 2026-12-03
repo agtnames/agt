@@ -9,6 +9,16 @@ permissions:
   contents: read
 
 jobs:
+  copy:
+    name: copy guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/check-copy.mjs
+
   packages:
     name: packages · resolver + countersign + cli + mcp + snap
     runs-on: ubuntu-latest

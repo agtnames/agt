@@ -22,11 +22,11 @@ Hosted manifests: `https://agts.dev/<label>.json` (may serve a stale document; c
 ## CLI (`@agtnames/resolver`)
 
 ```sh
-npx agt-resolve resolve <name>      # full resolution: owner, expiry, active, records, manifest, verified, reasons
-npx agt-resolve record <name>       # on-chain record only
-npx agt-resolve available <name>
-npx agt-resolve text <name> <key>   # one text record
-npx agt-resolve namehash <name>     # node + tokenId, no network
+npx -p @agtnames/resolver agt-resolve resolve <name>      # full resolution: owner, expiry, active, records, manifest, verified, reasons
+npx -p @agtnames/resolver agt-resolve record <name>       # on-chain record only
+npx -p @agtnames/resolver agt-resolve available <name>
+npx -p @agtnames/resolver agt-resolve text <name> <key>   # one text record
+npx -p @agtnames/resolver agt-resolve namehash <name>     # node + tokenId, no network
 ```
 
 Flags: `--chain polygon|amoy|localhost`, `--rpc <url>`, `--registry 0x…`. With nothing set the CLI reads Polygon mainnet. Library: `import { AgtResolver } from "@agtnames/resolver"; await new AgtResolver({ chain: "polygon" }).resolveAgent("launchpad.agt")`.
@@ -40,7 +40,7 @@ Start: `npx -y @agtnames/mcp` (stdio). Claude Code: `claude mcp add agt -- npx -
 | `agt_resolve` | owner, expiry, active/perpetual, records, verified manifest under `untrusted` |
 | `agt_manifest` | manifest document plus `verified`, `manifestStatus`, `reasons` |
 | `agt_endpoint` | URL for `mcp`, `a2a`, `http` or `ws`, plus `pricing` |
-| `agt_available` | whether the name can be registered now |
+| `agt_available` | whether the name is unregistered on-chain |
 | `agt_namehash` | node and token id (no network) |
 
 Nine write tools (`agt_session_*`, `agt_set_*`) appear only when `AGT_SESSION_PASSPHRASE` is set; they redeem an owner-signed countersign grant for record writes and never move value.

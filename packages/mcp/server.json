@@ -9,13 +9,13 @@
     "source": "github",
     "subfolder": "packages/mcp"
   },
-  "version": "1.5.2",
+  "version": "1.5.3",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@agtnames/mcp",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
@@ -44,14 +44,13 @@
         },
         {
           "name": "AGT_IPFS_GATEWAY",
-          "description": "Pin ipfs:// manifest reads to one allow-listed gateway; unset walks pinata, dweb.link, ipfs.io, w3s.link, cloudflare-ipfs in order.",
+          "description": "Pin ipfs:// manifest reads to one allow-listed gateway; unset walks pinata, dweb.link, ipfs.io, w3s.link in order.",
           "isRequired": false,
           "choices": [
             "https://gateway.pinata.cloud/ipfs/",
             "https://dweb.link/ipfs/",
             "https://ipfs.io/ipfs/",
-            "https://w3s.link/ipfs/",
-            "https://cloudflare-ipfs.com/ipfs/"
+            "https://w3s.link/ipfs/"
           ]
         },
         {

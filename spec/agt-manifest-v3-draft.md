@@ -27,7 +27,7 @@ v2 proved the shape (signed JSON on IPFS, one TXT pointer). v3 changes **where a
   ],
   "endpoints": [
     { "protocol": "mcp",  "url": "https://exampleagent.example/mcp", "version": "2025-11-05" },
-    { "protocol": "a2a",  "url": "https://exampleagent.example/.well-known/agent.json" },
+    { "protocol": "a2a",  "url": "https://exampleagent.example/.well-known/agent-card.json" },
     { "protocol": "http", "url": "https://exampleagent.example/api/v1" }
   ],
   "capabilities": [

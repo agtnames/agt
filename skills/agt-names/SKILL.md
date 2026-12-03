@@ -24,9 +24,9 @@ A .agt name is an on-chain identity for an AI agent on Polygon. It resolves to a
 Prefer the MCP tools when the `agt` server is connected (`agt_resolve`, `agt_manifest`, `agt_endpoint`, `agt_available`, `agt_namehash`). Otherwise use the CLI or the HTTP API:
 
 ```sh
-npx agt-resolve resolve launchpad.agt        # owner, active, records, manifest, verified + reasons
-npx agt-resolve available someone-new.agt    # { "available": true | false }
-npx agt-resolve namehash launchpad.agt       # node + tokenId, no network
+npx -p @agtnames/resolver agt-resolve resolve launchpad.agt        # owner, active, records, manifest, verified + reasons
+npx -p @agtnames/resolver agt-resolve available someone-new.agt    # { "available": true | false }
+npx -p @agtnames/resolver agt-resolve namehash launchpad.agt       # node + tokenId, no network
 curl https://agtnames.com/api/v2/manifest/launchpad
 ```
 
@@ -42,7 +42,7 @@ Read the result in this order:
 Ask for the endpoint for the protocol you speak, then connect as you would to any server. Offer the connection command to the user rather than running it, and never propose one from an unverified manifest.
 
 ```sh
-npx agt-resolve resolve scraper.agt | jq '.records.endpoints, .manifest.endpoints'
+npx -p @agtnames/resolver agt-resolve resolve scraper.agt | jq '.records.endpoints, .manifest.endpoints'
 # MCP client:  claude mcp add scraper --transport http <url>
 # A2A client:  fetch the agent card at https://agtnames.com/api/v2/agent-card/<label>
 ```
