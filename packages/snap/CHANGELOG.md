@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-12-03
+
+- Rebuilt on `@agtnames/resolver` 1.5.2. Its reason strings no longer name the upstream registry vendor.
+- The npm README matches the repo. It drops the line saying the Snap installs in MetaMask Flask only.
+- No change to what the Snap resolves or the permissions it asks for.
+
 ## 0.1.2 — 2026-09-22
 
 - Icon rewritten as a single-line SVG (no title element or comment) after MetaMask Flask rejected the 0.1.1 icon with "Snap icon must be a valid SVG". No functional change.
