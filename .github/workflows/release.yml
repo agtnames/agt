@@ -80,6 +80,16 @@ jobs:
             echo "${p}_version=$VER" >> "$GITHUB_OUTPUT"
             echo "${p}_name=$NAME" >> "$GITHUB_OUTPUT"
           done
+          # Re-list whenever the official MCP registry's latest com.agtnames/agt differs from the tree version. A run
+          # that published mcp to npm and then failed before mcp-publisher heals on the next tag push or dispatch.
+          if [ -z "$ONLY" ] || [ "$ONLY" = "mcp" ]; then
+            MCP_VER=$(node -p "require('./packages/mcp/package.json').version")
+            LISTED=$(curl -fsS "https://registry.modelcontextprotocol.io/v0/servers?search=com.agtnames/agt" \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const x=(j.servers||[]).find(x=>x._meta?.["io.modelcontextprotocol.registry/official"]?.isLatest);process.stdout.write(x?.server?.version||"")})' \
+              || true)
+            if [ "$LISTED" != "$MCP_VER" ]; then echo "mcp: registry lists '${LISTED:-nothing}', tree has $MCP_VER; re-list"; echo "mcp_relist=true" >> "$GITHUB_OUTPUT"
+            else echo "mcp: registry already lists $MCP_VER"; echo "mcp_relist=false" >> "$GITHUB_OUTPUT"; fi
+          fi
 
       - name: Publish @agtnames/resolver
         if: ${{ steps.plan.outputs.resolver == 'publish' }}
@@ -125,7 +135,7 @@ jobs:
           if [ "$DRY_RUN" = "true" ]; then npm publish --dry-run --access public; else npm publish --access public; fi
 
       - name: Wait for npm to serve the new mcp tarball
-        if: ${{ steps.plan.outputs.mcp == 'publish' && env.DRY_RUN != 'true' }}
+        if: ${{ steps.plan.outputs.mcp_relist == 'true' && env.DRY_RUN != 'true' }}
         env:
           MCP_NAME: ${{ steps.plan.outputs.mcp_name }}
           MCP_VERSION: ${{ steps.plan.outputs.mcp_version }}
@@ -134,8 +144,10 @@ jobs:
           # later; `npm view … mcpName` reads the packument, so it can pass while `npx @agtnames/mcp@<v>` still 404s
           # on the tarball, which then reddens the downstream agt-plugins CI (#13). Gate on the tarball being
           # fetchable, not just the metadata, then confirm mcpName for the registry ownership check that follows.
+          # npm view exits non-zero until the packument has the version, and bash -e would end the step on the first
+          # try (the 2026-12-03 resolver-v1.5.2 run), so the lookup tolerates failure.
           for i in $(seq 1 30); do
-            url="$(npm view "$MCP_NAME@$MCP_VERSION" dist.tarball 2>/dev/null)"
+            url="$(npm view "$MCP_NAME@$MCP_VERSION" dist.tarball 2>/dev/null || true)"
             if [ -n "$url" ] && [ "$(curl -s -o /dev/null -w '%{http_code}' -IL "$url")" = "200" ]; then
               echo "npm serves the $MCP_VERSION tarball ($url)"
               if npm view "$MCP_NAME@$MCP_VERSION" mcpName 2>/dev/null | grep -q "com.agtnames/agt"; then
@@ -150,14 +162,14 @@ jobs:
           echo "::warning::npm did not serve the $MCP_VERSION tarball within 5 minutes; mcp-publisher may reject the ownership check and downstream npx installs may 404 briefly"
 
       - name: Install mcp-publisher
-        if: ${{ steps.plan.outputs.mcp == 'publish' || env.DRY_RUN == 'true' }}
+        if: ${{ steps.plan.outputs.mcp_relist == 'true' || env.DRY_RUN == 'true' }}
         run: |
           curl -sSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
           sudo mv mcp-publisher /usr/local/bin/
           mcp-publisher --version || true
 
       - name: Re-list in the official MCP registry
-        if: ${{ steps.plan.outputs.mcp == 'publish' || env.DRY_RUN == 'true' }}
+        if: ${{ steps.plan.outputs.mcp_relist == 'true' || env.DRY_RUN == 'true' }}
         working-directory: packages/mcp
         env:
           MCP_DNS_PRIVATE_KEY: ${{ secrets.MCP_DNS_PRIVATE_KEY }}
