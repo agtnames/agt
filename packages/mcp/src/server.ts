@@ -163,7 +163,12 @@ const fail = (e: unknown): CallToolResult => ({ content: [{ type: "text", text: 
 const READ: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
 const OFFLINE: ToolAnnotations = { ...READ, openWorldHint: false };
 
-export interface ServerDeps { resolver?: () => AgtResolver; write?: WriteDeps; env?: NodeJS.ProcessEnv }
+/**
+ * `saleStatus` lets a host that knows the price table add sale fields to `agt_available`. The hosted endpoint on
+ * agtnames.com adds `forSale`, `status`, `price`, and `register`. The package alone stays chain-only.
+ */
+export type SaleStatus = (name: string, available: boolean) => Promise<Record<string, unknown>>;
+export interface ServerDeps { resolver?: () => AgtResolver; write?: WriteDeps; env?: NodeJS.ProcessEnv; saleStatus?: SaleStatus }
 
 export function buildServer(cfg: Config, deps: ServerDeps = {}): McpServer {
   let instance: AgtResolver | null = null;
@@ -216,10 +221,15 @@ export function buildServer(cfg: Config, deps: ServerDeps = {}): McpServer {
 
   server.registerTool("agt_available", {
     title: "Check availability",
-    description: "Check whether a .agt name is unregistered on-chain. It returns false if the name is registered, reserved, or in grace. True does not mean the name is for sale, because early access names have no price yet. Get the price and sale status from https://agtnames.com/api/search?name=<label>.",
+    description: "Check whether a .agt name is unregistered on-chain. It returns false if the name is registered, reserved, or in grace. True does not mean the name is for sale, because early access names have no price yet. Get the price and sale status from https://agtnames.com/api/search?name=<label>. When the result carries forSale, that field says whether the name can be bought now.",
     inputSchema: { name: nameSchema },
     annotations: READ,
-  }, guarded(async ({ name }) => { const n = checkName(name); return { name: n, available: await resolver().available(n) }; }));
+  }, guarded(async ({ name }) => {
+    const n = checkName(name);
+    const available = await resolver().available(n);
+    const sale = deps.saleStatus ? await deps.saleStatus(n, available).catch(() => ({})) : {};
+    return { ...sale, name: n, available };
+  }));
 
   server.registerTool("agt_namehash", {
     title: "Compute node and tokenId",
