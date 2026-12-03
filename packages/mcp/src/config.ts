@@ -14,7 +14,7 @@ export { VERSION };
  * until one answers (#332: public gateways rate-limit; a CID's bytes are the same everywhere and are checked against
  * the CID). Setting AGT_IPFS_GATEWAY pins reads to that single gateway.
  */
-export const GATEWAY_ALLOWLIST = ["https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/", "https://w3s.link/ipfs/", "https://cloudflare-ipfs.com/ipfs/"] as const;
+export const GATEWAY_ALLOWLIST = ["https://gateway.pinata.cloud/ipfs/", "https://dweb.link/ipfs/", "https://ipfs.io/ipfs/", "https://w3s.link/ipfs/"] as const;
 
 export class ConfigError extends Error {
   constructor(message: string) { super(message); this.name = "ConfigError"; }
@@ -77,7 +77,7 @@ Tools
   agt_resolve    name → owner, expiry, active/perpetual, records, verified manifest (+ reasons)
   agt_manifest   name → the manifest document only (verified flag + reasons)
   agt_endpoint   name, protocol → endpoint URL for mcp | a2a | http | ws
-  agt_available  name → can it be registered right now
+  agt_available  name → is it unregistered on-chain
   agt_namehash   name → node + tokenId (no network)
 
 Environment (all optional; Polygon mainnet works with none)

@@ -216,7 +216,7 @@ export function buildServer(cfg: Config, deps: ServerDeps = {}): McpServer {
 
   server.registerTool("agt_available", {
     title: "Check availability",
-    description: "Check whether a .agt name can be registered right now (false if registered, reserved, or in grace).",
+    description: "Check whether a .agt name is unregistered on-chain. It returns false if the name is registered, reserved, or in grace. True does not mean the name is for sale, because early access names have no price yet. Get the price and sale status from https://agtnames.com/api/search?name=<label>.",
     inputSchema: { name: nameSchema },
     annotations: READ,
   }, guarded(async ({ name }) => { const n = checkName(name); return { name: n, available: await resolver().available(n) }; }));

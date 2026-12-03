@@ -90,14 +90,14 @@ The JSON an ERC-8004 identity registration points at: `services[]` from the mani
 ## CLI
 
 ```
-npx agt-resolve resolve exampleagent.agt        # full resolution as JSON
-npx agt-resolve record exampleagent.agt         # on-chain record only
-npx agt-resolve addr exampleagent.agt           # payable records only (addr, agentWallet); add a coinType as the 2nd arg
-npx agt-resolve available exampleagent.agt
-npx agt-resolve text exampleagent.agt url
-npx agt-resolve namehash exampleagent.agt       # no network
-npx agt-resolve card exampleagent.agt           # A2A agent card (exit 1 without an a2a endpoint)
-npx agt-resolve export-8004 exampleagent.agt    # ERC-8004 registration JSON from the verified manifest
+npx -p @agtnames/resolver agt-resolve resolve exampleagent.agt        # full resolution as JSON
+npx -p @agtnames/resolver agt-resolve record exampleagent.agt         # on-chain record only
+npx -p @agtnames/resolver agt-resolve addr exampleagent.agt           # payable records only (addr, agentWallet); add a coinType as the 2nd arg
+npx -p @agtnames/resolver agt-resolve available exampleagent.agt
+npx -p @agtnames/resolver agt-resolve text exampleagent.agt url
+npx -p @agtnames/resolver agt-resolve namehash exampleagent.agt       # no network
+npx -p @agtnames/resolver agt-resolve card exampleagent.agt           # A2A agent card (exit 1 without an a2a endpoint)
+npx -p @agtnames/resolver agt-resolve export-8004 exampleagent.agt    # ERC-8004 registration JSON from the verified manifest
 ```
 
 Flags: `--chain polygon|amoy|localhost`, `--rpc URL`, `--registry 0x…`, `--legacy`. Exit codes: 0 ok, 1 the lookup failed, 2 usage.

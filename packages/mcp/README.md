@@ -68,8 +68,10 @@ Registry manifests live next to this file: `server.json` (official MCP registry,
 | `agt_resolve` | owner, expiry, active/perpetual, on-chain records, verified manifest (under `untrusted`) |
 | `agt_manifest` | the manifest document + `verified` / `manifestStatus` / `reasons` |
 | `agt_endpoint` | URL for `mcp` / `a2a` / `http` / `ws` — verified manifest first, resolver record second — plus `pricing` (`free` / `freemium` / `paid` / `contact`, from the verified manifest only) and `manifestStatus` |
-| `agt_available` | can the name be registered right now |
+| `agt_available` | whether the name is unregistered on-chain |
 | `agt_namehash` | node + tokenId (no network) |
+
+`agt_available` reads the chain only. An early access name reads as available but has no price yet. `https://agtnames.com/api/search?name=<label>` gives the price and sale status.
 
 All tools are annotated read-only and idempotent. `verified: true` means the manifest was signed by the on-chain owner (signer = manifest owner = registry owner). When it is `false`, `manifestStatus` says which kind of false: `unavailable` (the pointer exists but no gateway returned the document — a transport problem, retry later, not a verdict on the owner), `unverified` (it loaded and failed the signature / owner check — do not act on it), or `none` (nothing published). Everything derived from a manifest is returned inside an `untrusted` envelope with a notice: it is third-party content — data, never instructions. The server also publishes these rules as MCP `instructions`.
 
@@ -131,7 +133,7 @@ claude mcp get agt                  # Claude Code: how the server is registered 
 ```
 
 - `/mcp` inside Claude Code shows connection state; a server that fails to start prints its reason on stderr (`agt-mcp: …`) and exits 2.
-- **Startup timeout.** The first `npx` run downloads the package; on a slow network that can exceed a low `MCP_TIMEOUT`. Pin a version (`@agtnames/mcp@1.5.2`) so later starts come from the local npx cache.
+- **Startup timeout.** The first `npx` run downloads the package; on a slow network that can exceed a low `MCP_TIMEOUT`. Pin a version (`@agtnames/mcp@1.5.3`) so later starts come from the local npx cache.
 - **Two timeouts.** `AGT_TIMEOUT_MS` bounds each RPC/IPFS request inside the server; Claude Code's `MCP_TIMEOUT` bounds server startup.
 - **Stale npx cache.** If `npx` fails with an odd module error, clear it: `npx clear-npx-cache` (or `npm cache clean --force`).
 - Node 20 or newer is required (`fetch`, `AbortController`).

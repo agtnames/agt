@@ -1,4 +1,4 @@
-# Smithery configuration for @agtnames/mcp (stdio, npm). Docs: https://smithery.ai/docs
+# Smithery configuration for @agtnames/mcp (stdio, npm).
 # The hosted Streamable-HTTP endpoint (https://agtnames.com/api/mcp, #363) is registered on Smithery as a remote server
 # from release.yml (SMITHERY_TARGET_URL), not from this file: Smithery-hosted deployments would need a container.
 # Keep `@agtnames/mcp@<version>` in step with package.json / server.json on every release.
@@ -27,7 +27,6 @@ startCommand:
           - https://dweb.link/ipfs/
           - https://ipfs.io/ipfs/
           - https://w3s.link/ipfs/
-          - https://cloudflare-ipfs.com/ipfs/
         description: Pin ipfs:// manifest reads to one allow-listed gateway; unset walks the list in order (AGT_IPFS_GATEWAY).
       timeoutMs:
         type: integer
@@ -58,6 +57,6 @@ startCommand:
       set('AGT_RATE_PER_MIN', config.ratePerMin);
       set('AGT_SESSION_PASSPHRASE', config.sessionPassphrase);
       set('AGT_SESSION_DIR', config.sessionDir);
-      return { command: 'npx', args: ['-y', '@agtnames/mcp@1.5.2'], env };
+      return { command: 'npx', args: ['-y', '@agtnames/mcp@1.5.3'], env };
     }
   exampleConfig: {}
