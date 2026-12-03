@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 - 2026-12-03
+
+- On Ethereum the Snap now checks whether the name's address is a contract account on Polygon. Coin type 60 is the default address record, so it no longer counts as an explicit Ethereum address. A Safe or other contract account is not offered as a send target on Ethereum (#15).
+
 ## 0.1.3 - 2026-12-03
 
 - Rebuilt on `@agtnames/resolver` 1.5.2. Its reason strings no longer name the upstream registry vendor.

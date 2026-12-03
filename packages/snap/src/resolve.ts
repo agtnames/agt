@@ -74,7 +74,7 @@ const entry = (address: string, protocol: string, domainName: string): ResolvedE
 
 /**
  * D-028 v2 (owner call 2026-09-21 after the probe):
- * - On Polygon the payment address the owner typed (`agentWallet`) leads, labelled by the registry; the connected
+ * - On Polygon the payment address the owner typed (`agentWallet`) leads, labeled by the registry; the connected
  * signer's `addr` follows as "owner account" only when it differs. Without an `agentWallet`, `addr` stands alone.
  * - On any other chain the entry is the name's address for that chain: `addr(node, coinType(chain))` when the owner
  * set one (ENSIP-11), else the default `addr` (lookupDomain refuses it for contract accounts). `agentWallet` is a
@@ -120,11 +120,15 @@ export async function lookupDomain(domain: string, chainId: string, source: Addr
   const name = normalizeDomain(domain);
   if (!name) return null;
   let rec: AddressRecords;
+  const coinType = coinTypeForChain(n);
   try {
-    rec = await source.resolveAddresses(name, { coinType: coinTypeForChain(n) });
+    rec = await source.resolveAddresses(name, { coinType });
   } catch {
     return null; // every RPC endpoint failed, or the registry did not answer: no answer beats a stale or guessed one
   }
+  // ENSIP-11 maps Ethereum to coin type 60. An ENS-style resolver stores that record in the default addr slot, so it is
+  // never an explicit per-chain address, and the contract-account check below must still run (#15).
+  if (String(coinType) === "60") rec = { ...rec, coinTypeAddr: null };
   const resolvedAddresses = entriesFrom(name, chainId, rec);
   if (!resolvedAddresses.length) return null;
   // Off Polygon, without a per-chain record, the only thing we know is a Polygon address. A key-controlled account
