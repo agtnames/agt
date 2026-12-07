@@ -57,7 +57,7 @@ Registry manifests live next to this file: `server.json` (official MCP registry,
 |---|---|
 | Official MCP registry (`registry.modelcontextprotocol.io`) | `com.agtnames/agt` (published by `release.yml`; the earlier `io.github.ds1/agt` 1.5.0 entry is retired) |
 | Smithery | _pending_ (smithery.ai/new, GitHub `agtnames/agt`, path `packages/mcp`) |
-| Glama | _pending_ (claim the auto-imported `@agtnames/mcp` page) |
+| Glama | https://glama.ai/mcp/connectors/com.agtnames/agt |
 | PulseMCP | _pending_ (submission form) |
 | mcp.so | _pending_ (submission form) |
 
